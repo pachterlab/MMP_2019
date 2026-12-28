@@ -1,0 +1,62 @@
+{
+  "demo": [
+    [
+      3.0,
+      9.0,
+      4.0
+    ],
+    [
+      3.0,
+      9.0,
+      12.0
+    ],
+    [
+      11.0,
+      12.0,
+      13.0
+    ]
+  ],
+  "simulation_calls_False": [
+    [
+      "Exponential",
+      1
+    ],
+    [
+      "Exponential",
+      1
+    ]
+  ],
+  "simulation_calls_True": [
+    [
+      "Weibull",
+      0.5
+    ],
+    [
+      "Weibull",
+      0.5
+    ]
+  ],
+  "max_abs_E_M_error": 5.551115123125783e-16,
+  "PCA": [
+    80,
+    1.5485211585231085e-06,
+    4
+  ],
+  "L1": [
+    60,
+    1.547512924138239e-06,
+    4
+  ],
+  "GS": [
+    10,
+    1.0176450881971277e-07,
+    2
+  ],
+  "imputation": {
+    "missing": 5148,
+    "observed_changed": 308652,
+    "changed_heldout": 83279,
+    "wrong_fill": 4893
+  },
+  "calibration": "fold agreement tolerance 3e-6, held-out compared at printed precision"
+}

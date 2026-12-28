@@ -1,0 +1,2 @@
+cohort,rna,mutation,CNA,CNV,methylation,miss,cn_median_changes,cnv_median_changes,ratio
+LUAD,6465,1388,6784,6786,0,0,6214,1312,3.1414908076945093e-09

@@ -1,3 +1,5 @@
+> **2019 software with retrospective corrections.** For the Python 3 reconstruction and verified inputs, use the [reproduction instructions](../reproduction/). The [correction notes](../correction/) document the changes. Run `make legacy` at the repository root to assemble the historical configuration and split files under `build/legacy/`. The original installation instructions follow.
+
 # Survival Factor Model
 
 This package is developed to fit an integrative latent variable model based on factor analysis and the exponential proportional hazards model for survival time to address the following challenges in survival time modeling: small sample sizes, high-dimensional genomic and epigenomic covariates, and heavy, informative censoring.  Furthermore, the low-dimensional latent variables of our proposed model provide a visualization of the samples that can be used to identify heterogeneity within the sample population.  We compare the performance of our model to two alternative models.  We evaluate the model based on the predictive performance on unseen samples.

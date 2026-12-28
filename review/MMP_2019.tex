@@ -1,0 +1,140 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=.81in,top=.80in,bottom=.78in,headheight=16pt,headsep=15pt,footskip=26pt]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{newtxtext,newtxmath}
+\usepackage[scaled=.97]{sourcesanspro}
+\usepackage{booktabs,tabularx,graphicx,microtype,fancyhdr}
+\usepackage[table]{xcolor}
+\definecolor{ink}{HTML}{15334A}\definecolor{sea}{HTML}{007774}\definecolor{sky}{HTML}{116BA3}
+\definecolor{red}{HTML}{B54123}\definecolor{weak}{HTML}{466172}\definecolor{tint}{HTML}{EEF5F6}
+\usepackage[colorlinks=true,urlcolor=sky,linkcolor=sky,pdftitle={McCurdy et al. 2019 | Reproducibility and corrections}]{hyperref}
+\pagestyle{fancy}\fancyhf{}\fancyhead[L]{\small\sffamily\bfseries\color{sea}McCURDY, MOLINARO AND PACHTER\quad\color{weak}2019}
+\fancyhead[R]{\small\sffamily\color{weak}28 DECEMBER 2026}
+\fancyfoot[L]{\small\sffamily\color{weak}Reproducibility and corrections\quad\textbullet\quad pachterlab/MMP\_2019}
+\fancyfoot[R]{\sffamily\bfseries\color{ink}\thepage}
+\renewcommand{\headrulewidth}{.3pt}
+\setlength{\parindent}{0pt}\setlength{\parskip}{4pt}\setlength{\emergencystretch}{1em}
+\renewcommand{\arraystretch}{1.19}\setlength{\tabcolsep}{5pt}
+\newcommand{\titleline}[1]{{\sffamily\bfseries\fontsize{22}{24}\selectfont\color{ink}#1\par}}
+\newcommand{\hd}[1]{\par\vspace{3pt}{\sffamily\bfseries\large\color{ink}#1\par}\vspace{-2pt}}
+\newcommand{\flag}[1]{{\color{red}\bfseries\sffamily #1}}
+\newcommand{\captn}[1]{{\sffamily\small\color{weak}#1\par}}
+\newcommand{\strong}[1]{{\sffamily\bfseries\color{sea}#1}}
+\newcommand{\pic}[2]{\par{\centering\includegraphics[width=#1\linewidth]{figures/#2}\par}}
+\newcommand{\note}[1]{\par\vfill{\color{sea}\hrule height.5pt}\vspace{3pt}\captn{#1}}
+\newcommand{\start}[4]{\clearpage\pdfbookmark[1]{#1. #2}{#1}\hypertarget{go#1}{}{\sffamily\bfseries\small\color{sea}#1\quad #2\par}\titleline{#3}\captn{#4}}
+\newcommand{\articlelink}[1]{\href{https://doi.org/10.1002/sim.8151}{#1}}
+\newcommand{\repolink}[1]{\href{https://github.com/srmcc/survival_factor_model/tree/1fbfbe1c4ce664178af3471b9d4b2c8c86f8480b}{#1}}
+\newcommand{\src}[2]{\href{https://github.com/srmcc/survival_factor_model/blob/1fbfbe1c4ce664178af3471b9d4b2c8c86f8480b/survival/#1}{#2}}
+\newcommand{\supp}[1]{\href{https://onlinelibrary.wiley.com/doi/10.1002/sim.8151\#support-information-section}{#1}}
+\newcommand{\code}[1]{{\small\ttfamily #1}}
+\begin{document}
+\pdfbookmark[1]{Reproducibility}{start}
+\titleline{Survival prediction from tumour profiles}
+\articlelink{Shannon McCurdy, Annette Molinaro and Lior Pachter. \emph{Factor analysis for survival time prediction with informative censoring and diverse covariates.} Statistics in Medicine \textbf{38} (2019), 3719--3732.}
+
+\hd{What we reproduced}
+The paper asks whether a low-dimensional representation of molecular measurements predicts survival when loss to follow-up may also depend on the same factors. We reconstructed four cancer cohorts from the January 2016 Broad Firehose release, using the patient splits from the \repolink{2019 source revision}. The sample counts, event counts and molecular block sizes agree with Table~1.
+
+\strong{Lower-grade glioma.} The three groups in Figure~2A persist after correcting a programming error in the handling of missing values. With the original imputation, the factor model reproduces all 20 validation scores in Figure~1 to within $3\times10^{-6}$ and the test score of 0.81 in Table~2. Correcting the code and repeating model selection gives a test score of \textbf{0.827}.
+
+\pic{1}{geometry}
+\captn{\textbf{Figure 1.} The 168 training patients in the first lower-grade glioma fold. Panel A uses the coordinates in Figure~2A of the article. Panels B and C use the two-factor numerical reconstruction. Circles indicate observed deaths and triangles indicate censoring. The correlation between the pairwise distances in A and C is 0.99986. This checks the geometry of the plot, without testing the subtype labels.}
+
+\hd{Concordance on the original test sets}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrrr@{}}
+\toprule
+& Test $n$ & \multicolumn{2}{c}{Factor model} & \multicolumn{2}{c}{PCA comparator}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+Cohort & (events) & Paper & Corrected & Paper & Corrected\\
+\midrule
+Lower-grade glioma (LGG) &69 (22)&0.81&\textbf{0.827}&0.83&0.813\\
+Glioblastoma (GBM)&17 (15)&0.46&---&0.48&0.385\\
+Lung adenocarcinoma (LUAD)&43 (17)&0.50&unaffected&0.70&0.695\\
+Lung squamous cell carcinoma (LUSC)&26 (11)&0.51&0.478&0.46&0.299\\
+\bottomrule
+\end{tabular*}\par}
+\captn{The concordance index is the fraction of comparable pairs ranked correctly, giving half credit for ties. Higher values are better. GBM has no admissible reselected factor model in this reconstruction. LUAD has no methylation block and retains its original PCA model.}
+
+The LGG models reverse order. On the same 636 comparable pairs, the corrected factor and PCA models score $526/636$ and $517/636$, respectively. These are descriptive comparisons on a reused test set. The pairs share patients.
+
+\note{This repository report accompanies the \href{https://github.com/pachterlab/MMP_2019/tree/main/correction}{correction notes} and \href{https://github.com/pachterlab/MMP_2019/blob/main/checks/results.csv}{results table}. The factor estimates use deterministic integration. The exact historical Monte Carlo outputs were unavailable.}
+
+\start{1}{Imputation}{Which measurements changed?}{Methylation inputs, Table 2 and the validation plots}
+\begingroup\small
+The imputer locates missing cells by their row and column indices. Assigning to \code{X.iloc[rows, columns]} selects the Cartesian product of those indices. In the example below, filling two missing cells therefore writes into four cells.
+
+\pic{.82}{cells}
+\captn{\textbf{Figure 2.} Synthetic example. Teal marks the two missing entries and their replacements. The feature means are 3 and 9. Orange marks the observed 2 and 6 replaced in error. The correction pairs the indices and estimates means on training samples only.}
+
+\vspace{2pt}
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+& Missing & Rows $\times$ columns & Observed entries & Of these, in\\
+Cohort & entries & selected & changed & test patients\\
+\midrule
+LGG &4,008&$1,586\times181$&283,058&78,201\\
+GBM &169&$83\times26$&1,989&542\\
+LUSC &971&$512\times48$&23,605&4,536\\
+\midrule
+Total &5,148&&\textbf{308,652}&83,279\\
+\bottomrule
+\end{tabular*}\par}
+The code changed the in-memory matrices. The archives remain intact. Of the 5,148 blanks, 4,893 received a value different from their feature’s full-cohort mean. The fix estimates means on training samples only.
+
+\pic{.81}{impact}
+\captn{\textbf{Figure 3.} Each group of five positions represents five validation folds. Orange circles show the original imputation in the reconstruction, teal diamonds show the correction and short dark marks show the published values. One five-factor LGG point is shown for reference despite failing the variance check.}
+
+\hd{Fixing imputation and selecting the dimension}
+In LGG, the test score changes from 0.810 to 0.803 at five factors. Repeating model selection gives two factors and 0.827. In LUSC the corresponding scores are 0.500 and 0.507 at fifteen factors, followed by 0.478 at ten factors. The published LUSC score is 0.51.
+
+\note{In GBM the two-factor test score is 0.459 with either imputation. In the first validation fold, all four choices fail the lower bound of $5\times10^{-5}$ on residual variances. No candidate qualifies for selection.}\endgroup
+
+\start{2}{Model selection}{The omitted PCA candidate}{Table 2, Figure 1 and Supplementary Figures SI-6, SI-9 and SI-12}
+The paper compares its factor model to a survival regression on principal components. In both the \src{pipeline.py\#L165}{fitting pipeline} and the \src{make_table2.py\#L36}{table script}, the code fits four PCA models, numbered 7 through 10, but uses the Python slice \code{7:10} to choose among them. Python excludes the upper endpoint. Changing the slice to \code{7:11} allows model 10 to be selected.
+
+\pic{.98}{selection}
+\captn{\textbf{Figure 4.} Validation concordance by number of principal components. Each dot represents a fold. Orange identifies the previously excluded candidate. Bars span the mean plus or minus one population standard deviation. A check mark indicates the selected model after the fix. Panel titles give the original and corrected dimensions. The axes differ by cohort.}
+
+\hd{Replaying the decision}
+Following SI-7, start from the largest mean validation score. If other candidates have intervals strictly contained in that candidate's interval, apply the same rule to those candidates. Repeat until none remain. Incomplete candidates are excluded. We used only the five validation folds for this decision, then evaluated the chosen dimension on the held-out patients.
+
+{\small\centering
+\begin{tabular*}{\linewidth}{@{\extracolsep{\fill}}lrrrr@{}}
+\toprule
+Cohort & Components & Original test & Corrected test & Change in C\\
+\midrule
+LGG & $4\to5$ & $531/636$ & $517/636$ & $-0.022$\\
+GBM & $3\to5$ & $52/109$ & $42/109$ & $-0.092$\\
+LUAD & $3\to3$ & 0.695 & 0.695 & 0.000\\
+LUSC & $2\to15$ & $62/134$ & $40/134$ & $-0.164$\\
+\bottomrule
+\end{tabular*}\par}
+
+The original omission favored PCA in every cohort where the decision changed. The corrected selection rule improves adherence to the stated protocol without guaranteeing higher test performance. In LUSC, for instance, the mean validation score rises from 0.423 to 0.583 while test concordance falls. At fixed dimension the imputation change alone left all reconstructed PCA concordances unchanged.
+
+\note{The same check on the published SIM4 plot retains three components. Complete search plots were unavailable for the other simulations. We also corrected the table exporter to preserve the disease and model labels and allocate the correct number of rows when clinical comparators are omitted.}
+
+\start{3}{Methods and scope}{What the reconstruction establishes}{Sources, numerical checks and supplementary corrections}
+\hd{Clinical benchmarks}
+We used the \href{https://gdac.broadinstitute.org/runs/stddata__2016_01_28/}{January 2016 TCGA archives}, the released splits and the sample and gene conventions of TCGA2STAT 1.2. We held cohort-wide feature filters fixed to isolate imputation. In a prospective evaluation the filters should also be learned on training patients. We read coordinates from the vector figures and calibrated them against the printed ticks. All 19 available validation means and standard deviations agree with Table~2 at its precision.
+
+The reconstruction reproduced 80 PCA scores, 60 penalized regression scores and 10 clinical comparator scores within $2\times10^{-6}$ of the plotted values. All ten corresponding selected test scores agree at the printed precision. The penalized check uses the RNA blocks alone. We recovered the clinical comparator inputs for GBM and LUAD. The corresponding LGG and LUSC inputs remain unavailable.
+
+\hd{The factor model}
+The event and censoring rates depend on the latent factors through two linear predictors. For the Gaussian approximation conditional on the covariates, we integrated over these two predictors by Gauss--Hermite quadrature, retaining the conditional covariance in the remaining directions. We used ten parameter updates. Increasing the number of quadrature nodes from eight to fourteen per axis gave the same corrected LGG and LUSC choices and test scores. The original program uses Metropolis--Hastings.
+
+\hd{Simulation 5}
+Sections 2.5 and 3.2 specify a Weibull event time with shape $1/2$ and the original exponential censoring distribution. The \src{survival_funct_v1.py\#L2691-L2706}{original generator} applies the Weibull switch to both draws. The revised code changes only the event distribution. Regression tests instrument both generator paths. The 2017 archive has 170 observed events and 1,394 binary features, whereas Table~1 reports 175 and 1,455. The exact simulation input used for Table~2 remains unidentified. We therefore report no revised SIM5 performance estimate.
+
+\hd{Reading the supplementary methods}
+\textbf{Iterations.} SI-1.1 describes five iterations. The PCA configuration uses ten and the other regression comparators use five. At fifteen components in LUSC the two settings give $41/134$ and $40/134$, respectively, for five and ten iterations.
+
+\textbf{Censoring.} In SI-6, step 3(c) should use the observed event indicators in place of the vector of ones. The scoring implementation already uses those indicators. In SI-27 and SI-28 the interval probabilities must be divided by the time increment $\epsilon$ before taking the limit. The density-to-survival ratios in SI-30 and SI-31 are correct.
+
+\textbf{Conditional independence.} The generic qualification in the discussion of SI-32 matters. Take independent standard normal factors $Z_1,Z_2$ with independent Gaussian measurement errors in $X_j=Z_j+\varepsilon_j$. Conditional on the factors, draw independent exponential times with rates $e^{Z_1}$ and $e^{Z_2}$. The factors remain independent given $X$, so the times are conditionally independent given $X$ even though both coefficient vectors are nonzero.
+
+\note{The \href{https://github.com/pachterlab/MMP_2019/tree/main/reproduction}{reproduction instructions} describe the archived inputs and tests. The \href{https://github.com/pachterlab/MMP_2019/tree/main/checks}{aggregate results} include the fold scores, numerical thresholds and original table values.}
+\end{document}

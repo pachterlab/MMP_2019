@@ -1,0 +1,2 @@
+cohort,probes,patients,missing,rows,columns,rect,observed_changed,changed_heldout,wrong_fill,mean_abs_change,affected_patients
+LUSC,7475,104,971,512,48,24576,23605,4536,923,0.29185654539161665,48
