@@ -1,3 +1,4 @@
+# Modified 2026-12-28. See correction/README.md in pachterlab/MMP_2019.
 from __future__ import division
 import survival_funct_v1
 import cox_funct
@@ -162,7 +163,7 @@ def pipeline(root_directory, disease_type, gold_standard, plot_only=False):
 		specs.loc[0, 'sparserange'] = '[' + str(sparserange[mod_cox])+ ']'
 		specs.to_csv(analysis_directory + 'specs_cox.csv', delimiter=',', index_col=0)
 
-		mod_pca_cox = survival_funct_v1.get_best(mod_sel.iloc[7:10, :])
+		mod_pca_cox = survival_funct_v1.get_best(mod_sel.iloc[7:11, :])
 		print('best pca cox mod', mod_pca_cox)
 		specs = pd.read_csv(analysis_directory + 'specs_cv.csv', delimiter=',', index_col=0) #same dimensions as fa
 		dzrange_string = specs.loc[0, 'dzrange']

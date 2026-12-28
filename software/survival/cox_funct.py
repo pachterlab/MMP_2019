@@ -20,6 +20,7 @@ Contact:  Shannon McCurdy, smccurdy@berkeley.edu.
 """
 
 
+# Modified 2026-12-28. See correction/README.md in pachterlab/MMP_2019.
 from __future__ import division
 import os
 import numpy as np
@@ -315,21 +316,8 @@ def model_selection_fixed_data_cox(k, dataparamX_test, dataparamt_test, CEN_test
     return
 
 
-def nan_to_mean(data):
-    data_nonan= []
-    for X in data:
-        print('checking nans before', np.sum(np.sum(np.isnan(X))))
-        Xmean = np.nanmean(X, 1)
-        inds = np.where(np.isnan(X))
-        X.iloc[inds] = np.take(Xmean, inds[0])
-        print('checking nans after', np.sum(np.sum(np.isnan(X))))
-        data_nonan.append(X)
-    return data_nonan
-
-
 def cross_val_cox(n_cv, data_directory, analysis_directory, gold_standard):
     data_guide, data, sample_name_ref = survival_funct_v1.load_data(data_directory, gold_standard)
-    data = nan_to_mean(data)
     cv_splits, test_samples = survival_funct_v1.make_splits(n_cv, analysis_directory, sample_name_ref)
     test_samples = list(test_samples.values[:, 0])
     file_path = analysis_directory + 'cv_' + str(n_cv) + '_results_cox' + gold_standard*'_gs' + '/'
@@ -364,7 +352,6 @@ def cross_val_2step(n_cv, data_directory, analysis_directory):
     i still have it load mh_params even though it doesn't use them.
     """
     data_guide, data, sample_name_ref = survival_funct_v1.load_data(data_directory, False)
-    data = nan_to_mean(data)
     cv_splits, test_samples = survival_funct_v1.make_splits(n_cv, analysis_directory, sample_name_ref)
     test_samples= list(test_samples.values[:, 0])
     sparserange_string = data_guide.loc[0:(len(data) -2), 'sparserange']
@@ -509,7 +496,6 @@ def learn_predict_cindex_2step(dataparamX_test, dataparamt_test, CEN_test, datap
 
 def final_fit_cox(data_directory, analysis_directory, gold_standard):
     data_guide, data, sample_name_ref = survival_funct_v1.load_data(data_directory, gold_standard)
-    data = nan_to_mean(data)
     if os.path.isfile(analysis_directory + 'test_samples.csv'):
         print('test samples are set aside')
         test_samples = pd.read_csv(analysis_directory + 'test_samples.csv', delimiter=',', index_col = 0)
@@ -542,7 +528,6 @@ def final_fit_cox(data_directory, analysis_directory, gold_standard):
 def cross_val_pca_cox(n_cv, data_directory, analysis_directory):
     gold_standard = False
     data_guide, data, sample_name_ref = survival_funct_v1.load_data(data_directory, gold_standard)
-    data = nan_to_mean(data)
     cv_splits, test_samples = survival_funct_v1.make_splits(n_cv, analysis_directory, sample_name_ref)
     test_samples = list(test_samples.values[:, 0])
     file_path = analysis_directory + 'cv_' + str(n_cv) + '_results_pca_cox' + '/'
@@ -650,7 +635,6 @@ def PCAsoln(X, dz, plotloc):
 def final_fit_pca_cox(data_directory, analysis_directory):
     gold_standard = False
     data_guide, data, sample_name_ref = survival_funct_v1.load_data(data_directory, gold_standard)
-    data = nan_to_mean(data)
     if os.path.isfile(analysis_directory + 'test_samples.csv'):
         print('test samples are set aside')
         test_samples = pd.read_csv(analysis_directory + 'test_samples.csv', delimiter=',', index_col = 0)

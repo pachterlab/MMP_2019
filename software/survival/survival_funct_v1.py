@@ -19,7 +19,9 @@ Contact:  Shannon McCurdy, smccurdy@berkeley.edu.
     along with Survival Factor Model program.  If not, see <http://www.gnu.org/licenses/>.
 """
 
+# Modified 2026-12-28. See correction/README.md in pachterlab/MMP_2019.
 from __future__ import division
+from corrections import best_position, impute_split
 from time import time
 import sys
 import os
@@ -253,10 +255,8 @@ def gen_data(nsamp, dz, paramX, paramt=False, CEN=False, weibull=False):
                 c = np.reshape(c, (1, nsamp))
             elif datatypec == 'cindIC':
                 wtc, Lamc = thetac
-                if not weibull:
-                    c = np.random.exponential(1 / (Lamc * np.exp(wtc.dot(Z))))
-                else:
-                    c = scipy.stats.weibull_min.rvs(weibull_c, loc=0 ,scale= 1 / (Lamc * np.exp(wtc.dot(Z))))
+                # SIM5 changes only the event distribution (Sections 2.5 and 3.2).
+                c = np.random.exponential(1 / (Lamc * np.exp(wtc.dot(Z))))
             tE = np.min(np.array([t, c]), axis=0)
             Delta = 1 * (tE == t)
             dataparamt = [[tE, (datatypet, thetat, sparset)],
@@ -2088,7 +2088,8 @@ def make_dataparamXt(n_cv, cv_splits, test_samples, i, data_guide, data, analysi
             print('test data shape, i , j', cv_test_data.shape, i, j)
             cv_train_data = data[j].drop(cv_test_samples, axis=1)
             print('dropped cv test samples from train data', cv_train_data.shape)
-            cv_train_data = cv_train_data .drop(test_samples, axis=1)
+            cv_train_data = cv_train_data.drop(test_samples, axis=1)
+            cv_train_data, cv_test_data = impute_split(cv_train_data, cv_test_data)
             print('dropped uber test samples from train data', cv_train_data.shape)
             print('shape of dropped duplicates', cv_train_data.drop_duplicates().shape)
             print('number of features that are zero for all samples on training data',
@@ -2168,6 +2169,7 @@ def make_dataparamXt_final(test_samples, data_guide, data, analysis_directory):
             test_data = data[j].loc[:, test_samples]
             print('test data shape, j', test_data.shape, j)
             train_data = data[j].drop(test_samples, axis=1)
+            train_data, test_data = impute_split(train_data, test_data)
             print('dropped  test samples from train data', train_data.shape)
             print('shape of dropped duplicates', train_data.drop_duplicates().shape)
             print('number of features that are zero for all samples on training data',
@@ -2230,17 +2232,6 @@ def make_dataparamXt_final(test_samples, data_guide, data, analysis_directory):
     return(dataparamX_test, dataparamt_test, CEN_test, dataparamX, dataparamt, CEN)
 
 
-def nan_to_mean(data):
-    data_nonan= []
-    for X in data:
-        print('checking nans before', np.sum(np.sum(np.isnan(X))))
-        Xmean = np.nanmean(X, 1)
-        inds = np.where(np.isnan(X))
-        X.iloc[inds] = np.take(Xmean, inds[0])
-        print('checking nans after', np.sum(np.sum(np.isnan(X))))
-        data_nonan.append(X)
-    return data_nonan
-
 def cross_val_sfa(n_cv, data_directory, analysis_directory, MASTER_SEED):
     if MASTER_SEED!=False:
         np.random.seed(MASTER_SEED)
@@ -2255,7 +2246,6 @@ def cross_val_sfa(n_cv, data_directory, analysis_directory, MASTER_SEED):
             MASTER_SEED=pickle.load(f)
             np.random.seed(MASTER_SEED)
     data_guide, data, sample_name_ref = load_data(data_directory, False)
-    data = nan_to_mean(data)
     cv_splits, test_samples = make_splits(n_cv, analysis_directory, sample_name_ref)
     test_samples= list(test_samples.values[:, 0])
     if np.sum(data_guide.loc[:, 'datatype']=='survival'):
@@ -2454,7 +2444,6 @@ def final_fit_sfa(data_directory, analysis_directory, MASTER_SEED):
             MASTER_SEED=pickle.load(f)
             np.random.seed(MASTER_SEED)
     data_guide, data, sample_name_ref = load_data(data_directory, False)
-    data = nan_to_mean(data)
     if os.path.isfile(analysis_directory + 'test_samples.csv'):
         print('test samples are set aside')
         test_samples = pd.read_csv(analysis_directory + 'test_samples.csv', delimiter=',', index_col = 0)
@@ -2700,10 +2689,8 @@ def gen_data_to_csv(ntrain, ntest, dz, paramX, paramt, CEN, plotloc, frac, sim_t
                 wtc, Lamc = thetac
                 if sim_type==2 or sim_type==3:
                     wtc[:-2]=0
-                if not weibull:
-                    c = np.random.exponential(1 / (Lamc * np.exp(wtc.dot(Z))))
-                else:
-                    c = scipy.stats.weibull_min.rvs( weibull_c, loc=0 , scale= 1 / (Lamc * np.exp(wtc.dot(Z))))
+                # SIM5 changes only the event distribution (Sections 2.5 and 3.2).
+                c = np.random.exponential(1 / (Lamc * np.exp(wtc.dot(Z))))
             tE = np.min(np.array([t, c]), axis=0)
             Delta = 1 * (tE == t)
             dataparamt = [[tE, (datatypet, thetat, sparset)],
@@ -2727,36 +2714,8 @@ def gen_data_to_csv(ntrain, ntest, dz, paramX, paramt, CEN, plotloc, frac, sim_t
     data_guide.to_csv(plotloc + 'data/data_guide.csv') 
 
 def get_best(mod_sel):
-    means= np.mean(mod_sel, axis=1)
-    best=list(means).index(np.max(means))
-    print ('best', best)
-    stds= np.std(mod_sel, axis=1)
-    top= means + stds
-    bottom = means -stds
-    better=[]
-    for i, item in enumerate(means):
-        if top.iloc[i] < top.iloc[best] and bottom.iloc[i]> bottom.iloc[best]:
-            print('ones better', i)
-            better.append(i)
-    if better ==[]:
-        return best
-    elif len(better)==1:
-        return better[0]
-    else:
-        means2 = means.iloc[better]
-        best2=list(means).index(np.max(means2))
-        print('second try at best', best2)
-        better2=[]
-        for i, item in enumerate(means):
-            if top.iloc[i] < top.iloc[best2] and bottom.iloc[i]> bottom.iloc[best2]:
-                better2.append(i)
-                print('second try ones better', i)
-        if better2 ==[]:
-            return best2
-        elif len(better2)==1:
-            return better2[0]
-        else:
-            print('need to make code recursive')
+    return best_position(mod_sel)
+
 
 def new_project(directory, project_name):
     if not os.path.exists(directory + project_name + '/'):
