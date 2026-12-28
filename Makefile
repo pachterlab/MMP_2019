@@ -1,4 +1,6 @@
 PYTHON ?= python3
+# Fix the PDF creation date for reproducible builds of the dated report.
+export SOURCE_DATE_EPOCH := 1798416000
 export MPLCONFIGDIR := $(CURDIR)/build/mpl
 export XDG_CACHE_HOME := $(CURDIR)/build/cache
 export OPENBLAS_NUM_THREADS := 1
